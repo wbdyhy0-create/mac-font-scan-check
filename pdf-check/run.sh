@@ -88,10 +88,13 @@ keys 'key code 36'
 sleep 2
 keys 'key code 36'
 echo "file chosen"
+sleep 6
+shot 5b-options
+answer=$(AX rclick '^פתח לעריכה$'); echo "options window: $answer"
 
 echo "== while it opens =="
 prev=0
-for s in 5 15 30 60 90; do
+for s in 5 15 30 60 120; do
   sleep $([ "$s" = 5 ] && echo 5 || echo $((s - prev)))
   prev=$s
   shot "6-after-${s}s"
