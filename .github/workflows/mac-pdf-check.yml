@@ -1,0 +1,35 @@
+# A check, not a build: opens the published program on an Intel Mac and on an Apple-chip Mac (macOS 15 Sequoia and newer)
+# and opens a PDF for editing through File > Open PDF for editing. Pictures of the screen and the window's texts are kept with the run.
+name: Mac PDF open check
+
+on:
+  push:
+    branches: [main]
+    paths: ['pdf-check/**', '.github/workflows/mac-pdf-check.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15-intel, macos-latest]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_REPO: wbdyhy0-create/imudist-releases
+      RELEASE_TAG: v0.0.68-trial30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Open the program and open a PDF for editing
+        run: bash pdf-check/run.sh
+      - name: Keep the pictures and the texts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pdf-${{ matrix.runner }}
+          path: out
