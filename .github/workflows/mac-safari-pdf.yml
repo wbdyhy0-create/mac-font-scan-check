@@ -1,0 +1,27 @@
+# A check, not a build: runs an encrypted test page in Safari on an Intel Mac and an Apple-chip Mac and prints what it reports.
+name: Mac Safari PDF check
+
+on:
+  push:
+    branches: [main]
+    paths: ['safari-pdf/**', '.github/workflows/mac-safari-pdf.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15-intel, macos-latest]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PDFTEST_KEY: ${{ secrets.PDFTEST_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the test page in Safari
+        run: bash safari-pdf/run.sh
