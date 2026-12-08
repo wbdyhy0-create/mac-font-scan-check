@@ -12,6 +12,9 @@ open('/tmp/test.txt', 'w', encoding='utf-8').write("\n".join(lines) + "\n")
 PY
 cupsfilter -i text/plain -m application/pdf /tmp/test.txt > site/test.pdf 2>/dev/null; ls -l site/test.pdf
 (cd site && python3 -m http.server 8765 --bind 127.0.0.1 >/dev/null 2>&1 &)
+echo "== in a window like the program's (WKWebView, tauri://localhost) =="
+swiftc -O safari-pdf/wk.swift -o /tmp/wk 2>&1 | tail -5
+/tmp/wk "$PWD/site" pdftest.html 2>&1 | tail -20
+echo "== in Safari =="
 sudo safaridriver --enable
-python3 -m pip install --quiet --break-system-packages selenium 2>/dev/null || python3 -m pip install --quiet selenium
-python3 safari-pdf/run.py
+python3 -m venv /tmp/venv && /tmp/venv/bin/pip install --quiet selenium && /tmp/venv/bin/python safari-pdf/run.py
